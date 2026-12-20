@@ -1,0 +1,119 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Profile</h1>
+    <p class="text-secondary small mb-0">Manage your personal contact information and account security.</p>
+  </div>
+  <div>
+    <a href="/profile/edit" class="btn btn-sm btn-emerald">
+      <i class="bi bi-pencil-square me-1"></i>Edit Profile
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Profile Details -->
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card h-100">
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <% if (profile.profileImage) { %>
+          <img src="<%= profile.profileImage %>" alt="<%= profile.name %>" class="avatar-circle avatar-lg" />
+        <% } else { %>
+          <span class="avatar-circle avatar-lg"><%= profile.name.charAt(0).toUpperCase() %></span>
+        <% } %>
+        <div>
+          <h2 class="h5 fw-bold mb-1"><%= profile.name %></h2>
+          <span class="badge-role"><%= profile.role %></span>
+        </div>
+      </div>
+
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Email</dt>
+        <dd class="col-sm-8 fw-medium"><%= profile.email %></dd>
+
+        <dt class="col-sm-4 text-secondary">Phone</dt>
+        <dd class="col-sm-8 fw-medium"><%= profile.phone %></dd>
+
+        <dt class="col-sm-4 text-secondary">Status</dt>
+        <dd class="col-sm-8">
+          <% if (profile.isActive) { %>
+            <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+          <% } else { %>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">Inactive</span>
+          <% } %>
+        </dd>
+
+        <dt class="col-sm-4 text-secondary">Joined</dt>
+        <dd class="col-sm-8 text-secondary"><%= new Date(profile.createdAt).toLocaleDateString() %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Change Password -->
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-1">Change Password</h2>
+      <p class="text-secondary small mb-3">
+        Changing your password will invalidate all other active sessions and API refresh tokens.
+      </p>
+
+      <form action="/profile/change-password" method="POST" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <div class="mb-3">
+          <label for="currentPassword" class="form-label">Current Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="currentPassword"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="newPassword" class="form-label">New Password</label>
+          <div class="input-group">
+            <input
+              type="password"
+              class="form-control"
+              id="newPassword"
+              name="newPassword"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              data-toggle-password="newPassword"
+              aria-label="Show password"
+            >
+              Show
+            </button>
+          </div>
+          <div class="form-text small">
+            Minimum 8 characters with uppercase, lowercase, and at least one number.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="confirmNewPassword"
+            name="confirmNewPassword"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-emerald">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

@@ -1,0 +1,74 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Applications</h1>
+    <p class="text-secondary small mb-0">Track the status of your submitted internship applications.</p>
+  </div>
+  <a href="/internships" class="btn btn-sm btn-emerald">Browse Internships</a>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/intern/applications" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="status" class="form-label">Filter by Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All Statuses</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Apply</button>
+      <a href="/intern/applications" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="enterprise-card">
+  <% if (applications && applications.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Internship</th>
+            <th>Domain</th>
+            <th>Status</th>
+            <th>Assigned Mentor</th>
+            <th>Applied On</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% applications.forEach((app) => { %>
+            <tr>
+              <td class="fw-semibold"><%= app.internship ? app.internship.title : 'Unavailable' %></td>
+              <td class="text-secondary"><%= app.internship ? app.internship.domain : '-' %></td>
+              <td><span class="badge-role"><%= app.status %></span></td>
+              <td class="text-secondary"><%= app.assignedMentor ? app.assignedMentor.name : 'Pending' %></td>
+              <td class="text-secondary"><%= new Date(app.createdAt).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/intern/applications/<%= app._id %>" class="btn btn-sm btn-light border">Details</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../partials/pagination', {
+      pagination,
+      baseUrl: '/intern/applications',
+      queryParams: filters
+    }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-file-earmark-text',
+      heading: 'No applications found',
+      message: 'Browse published internships and submit your first application.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

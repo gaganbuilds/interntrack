@@ -1,0 +1,107 @@
+<% if (currentUser) { %>
+  <%- include('../partials/portal-start') %>
+<% } else { %>
+  <%- include('../partials/head') %>
+  <%- include('../partials/navbar') %>
+  <main class="container py-4 flex-grow-1">
+    <%- include('../partials/alerts') %>
+<% } %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Internship Opportunities</h1>
+    <p class="text-secondary small mb-0">Explore published internships and apply directly from your InternTrack account.</p>
+  </div>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/internships" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="search" class="form-label">Search Title</label>
+      <input type="text" class="form-control" id="search" name="search" value="<%= filters.search %>" placeholder="Search internships..." />
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="domain" class="form-label">Domain</label>
+      <select class="form-select" id="domain" name="domain">
+        <option value="">All Domains</option>
+        <% domains.forEach((d) => { %>
+          <option value="<%= d %>" <%= filters.domain === d ? 'selected' : '' %>><%= d %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="workMode" class="form-label">Work Mode</label>
+      <select class="form-select" id="workMode" name="workMode">
+        <option value="">All Modes</option>
+        <% workModes.forEach((m) => { %>
+          <option value="<%= m %>" <%= filters.workMode === m ? 'selected' : '' %>><%= m %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="stipendType" class="form-label">Compensation</label>
+      <select class="form-select" id="stipendType" name="stipendType">
+        <option value="">All</option>
+        <% stipendTypes.forEach((t) => { %>
+          <option value="<%= t %>" <%= filters.stipendType === t ? 'selected' : '' %>><%= t %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Filter</button>
+      <a href="/internships" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<% if (internships && internships.length > 0) { %>
+  <div class="row g-4">
+    <% internships.forEach((item) => { %>
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="enterprise-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge-role"><%= item.workMode %></span>
+              <span class="badge <%= item.stipendType === 'PAID' ? 'bg-success-subtle text-success-emphasis' : 'bg-light text-secondary border' %>">
+                <%= item.stipendType === 'PAID' ? 'Paid: ' + item.stipend + '/mo' : 'Unpaid' %>
+              </span>
+            </div>
+            <h2 class="h6 fw-bold mb-1">
+              <a href="/internships/<%= item.slug %>" class="text-decoration-none text-dark"><%= item.title %></a>
+            </h2>
+            <div class="text-secondary small mb-2"><%= item.domain %> &bull; <%= item.duration %></div>
+            <p class="small text-secondary mb-3"><%= item.shortDescription %></p>
+          </div>
+          <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+            <div class="small text-secondary">
+              <div><strong><%= item.availableSeats %></strong> seats left</div>
+              <div>Due <%= new Date(item.applicationDeadline).toLocaleDateString() %></div>
+            </div>
+            <a href="/internships/<%= item.slug %>" class="btn btn-sm btn-emerald">View Details</a>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <%- include('../partials/pagination', {
+    pagination,
+    baseUrl: '/internships',
+    queryParams: filters
+  }) %>
+<% } else { %>
+  <div class="enterprise-card">
+    <%- include('../partials/empty-state', {
+      icon: 'bi-briefcase',
+      heading: 'No published internships available',
+      message: 'Check back soon or clear your search filters to view other opportunities.'
+    }) %>
+  </div>
+<% } %>
+
+<% if (currentUser) { %>
+  <%- include('../partials/portal-end') %>
+<% } else { %>
+  </main>
+  <%- include('../partials/footer') %>
+<% } %>

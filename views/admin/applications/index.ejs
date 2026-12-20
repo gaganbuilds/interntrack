@@ -1,0 +1,89 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Application Review</h1>
+    <p class="text-secondary small mb-0">Review applicant submissions, update decisions, and assign mentors.</p>
+  </div>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/admin/applications" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="search" class="form-label">Search Applicant</label>
+      <input type="text" class="form-control" id="search" name="search" value="<%= filters.search %>" placeholder="Name or email..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="internshipId" class="form-label">Internship</label>
+      <select class="form-select" id="internshipId" name="internshipId">
+        <option value="">All Internships</option>
+        <% internships.forEach((i) => { %>
+          <option value="<%= i._id %>" <%= filters.internshipId === String(i._id) ? 'selected' : '' %>><%= i.title %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="status" class="form-label">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All Statuses</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Filter</button>
+      <a href="/admin/applications" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="enterprise-card">
+  <% if (applications && applications.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Internship</th>
+            <th>Status</th>
+            <th>Mentor</th>
+            <th>Submitted</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% applications.forEach((app) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= app.applicant ? app.applicant.name : 'Unknown' %></div>
+                <div class="text-secondary small"><%= app.applicant ? app.applicant.email : '' %></div>
+              </td>
+              <td><%= app.internship ? app.internship.title : 'Unavailable' %></td>
+              <td><span class="badge-role"><%= app.status %></span></td>
+              <td class="text-secondary"><%= app.assignedMentor ? app.assignedMentor.name : 'Unassigned' %></td>
+              <td class="text-secondary"><%= new Date(app.createdAt).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/admin/applications/<%= app._id %>" class="btn btn-sm btn-light border">Review</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../../partials/pagination', {
+      pagination,
+      baseUrl: '/admin/applications',
+      queryParams: filters
+    }) %>
+  <% } else { %>
+    <%- include('../../partials/empty-state', {
+      icon: 'bi-inbox',
+      heading: 'No applications found',
+      message: 'Submitted intern applications will appear here for review.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../../partials/portal-end') %>

@@ -1,0 +1,60 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Internships</h1>
+    <p class="text-secondary small mb-0">Active and completed internships you are enrolled in.</p>
+  </div>
+  <a href="/internships" class="btn btn-sm btn-outline-emerald">Browse Open Internships</a>
+</div>
+
+<% if (enrollments && enrollments.length > 0) { %>
+  <div class="row g-4">
+    <% enrollments.forEach((en) => { %>
+      <div class="col-12 col-lg-6">
+        <div class="enterprise-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge-role"><%= en.enrollmentStatus %></span>
+              <span class="small text-secondary">
+                <%= en.internship ? en.internship.workMode : '' %> &bull; <%= en.internship ? en.internship.duration : '' %>
+              </span>
+            </div>
+            <h2 class="h5 fw-bold mb-1"><%= en.internship ? en.internship.title : 'Internship' %></h2>
+            <p class="small text-secondary mb-3"><%= en.internship ? en.internship.shortDescription : '' %></p>
+
+            <dl class="row small mb-3">
+              <dt class="col-sm-4 text-secondary">Mentor</dt>
+              <dd class="col-sm-8">
+                <%= en.mentor ? en.mentor.name + ' (' + en.mentor.email + ')' : 'Pending assignment' %>
+              </dd>
+              <dt class="col-sm-4 text-secondary">Program Dates</dt>
+              <dd class="col-sm-8">
+                <%= new Date(en.startDate).toLocaleDateString() %> - <%= new Date(en.endDate).toLocaleDateString() %>
+              </dd>
+              <dt class="col-sm-4 text-secondary">Task Progress</dt>
+              <dd class="col-sm-8">
+                <%= en.progress.approvedTasks %> / <%= en.progress.totalTasks %> approved (<%= en.progress.percentage %>%)
+              </dd>
+            </dl>
+          </div>
+
+          <div class="pt-3 border-top d-flex gap-2">
+            <a href="/intern/internships/<%= en._id %>" class="btn btn-sm btn-emerald">Open Internship &amp; Tasks</a>
+            <a href="/intern/tasks" class="btn btn-sm btn-light border">All My Tasks</a>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="enterprise-card">
+    <%- include('../../partials/empty-state', {
+      icon: 'bi-mortarboard',
+      heading: 'No active internship enrollments yet',
+      message: 'Once an administrator accepts your application, your enrolled internship will appear here.'
+    }) %>
+  </div>
+<% } %>
+
+<%- include('../../partials/portal-end') %>

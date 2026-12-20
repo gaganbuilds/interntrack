@@ -1,0 +1,91 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0"><%= submission.task ? submission.task.title : 'Submission' %></h1>
+      <span class="badge-role"><%= submission.status %></span>
+      <span class="badge bg-light text-dark border">v<%= submission.version %></span>
+    </div>
+    <p class="text-secondary small mb-0">Last updated <%= new Date(submission.lastUpdatedAt || submission.submittedAt).toLocaleString() %></p>
+  </div>
+  <a href="/intern/tasks/<%= submission.task ? submission.task._id : '' %>" class="btn btn-sm btn-outline-emerald">Back to Task</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-2">Submitted Content</h2>
+      <p class="small mb-3" style="white-space: pre-line;"><%= submission.submissionText || 'No written text provided.' %></p>
+
+      <% if (submission.submissionUrl) { %>
+        <div class="mb-3 small">
+          <strong>Project URL:</strong>
+          <a href="<%= submission.submissionUrl %>" target="_blank" rel="noopener noreferrer" class="link-emerald">
+            <%= submission.submissionUrl %>
+          </a>
+        </div>
+      <% } %>
+
+      <h3 class="h6 fw-bold mb-2">Uploaded Files</h3>
+      <% if (submission.submissionFiles && submission.submissionFiles.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% submission.submissionFiles.forEach((f) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span><%= f.originalName %></span>
+              <a href="/submissions/<%= submission._id %>/files/<%= f.fileId %>" class="btn btn-sm btn-light border">Download</a>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <p class="small text-secondary mb-0">No files attached.</p>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Reviewer Remarks</h2>
+      <p class="small text-secondary mb-0"><%= submission.reviewRemarks || 'No review remarks yet.' %></p>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Evaluation</h2>
+      <% if (evaluation) { %>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="fs-4 fw-bold text-success"><%= evaluation.score %> / <%= evaluation.maxScore %></div>
+          <span class="badge-role"><%= evaluation.result %></span>
+        </div>
+        <% if (evaluation.strengths) { %>
+          <div class="small mb-2"><strong>Strengths:</strong> <%= evaluation.strengths %></div>
+        <% } %>
+        <% if (evaluation.improvements) { %>
+          <div class="small mb-2"><strong>Improvements:</strong> <%= evaluation.improvements %></div>
+        <% } %>
+        <% if (evaluation.overallFeedback) { %>
+          <div class="small text-secondary"><strong>Feedback:</strong> <%= evaluation.overallFeedback %></div>
+        <% } %>
+      <% } else { %>
+        <p class="small text-secondary mb-0">Evaluation pending.</p>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Version History</h2>
+      <% if (submission.versionHistory && submission.versionHistory.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% submission.versionHistory.forEach((v) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span>Version <%= v.version %></span>
+              <span class="text-secondary"><%= new Date(v.submittedAt).toLocaleString() %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <p class="small text-secondary mb-0">Initial submission (v1).</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

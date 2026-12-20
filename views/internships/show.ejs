@@ -1,0 +1,111 @@
+<% if (currentUser) { %>
+  <%- include('../partials/portal-start') %>
+<% } else { %>
+  <%- include('../partials/head') %>
+  <%- include('../partials/navbar') %>
+  <main class="container py-4 flex-grow-1">
+    <%- include('../partials/alerts') %>
+<% } %>
+
+<div class="mb-3">
+  <a href="/internships" class="small link-emerald"><i class="bi bi-arrow-left me-1"></i>Back to Internships</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card mb-4">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge-role"><%= internship.workMode %></span>
+        <span class="badge bg-light text-dark border"><%= internship.domain %></span>
+        <span class="badge bg-light text-dark border"><%= internship.category %></span>
+      </div>
+      <h1 class="h3 fw-bold mb-2"><%= internship.title %></h1>
+      <p class="text-secondary mb-4"><%= internship.shortDescription %></p>
+
+      <h2 class="h6 fw-bold mb-2">Role Description</h2>
+      <p class="small mb-4" style="white-space: pre-line;"><%= internship.description %></p>
+
+      <h2 class="h6 fw-bold mb-2">Eligibility Criteria</h2>
+      <p class="small text-secondary mb-4"><%= internship.eligibility %></p>
+
+      <h2 class="h6 fw-bold mb-2">Required Skills</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <% if (internship.requiredSkills && internship.requiredSkills.length > 0) { %>
+          <% internship.requiredSkills.forEach((skill) => { %>
+            <span class="badge bg-light text-dark border px-2 py-1"><%= skill %></span>
+          <% }); %>
+        <% } else { %>
+          <span class="small text-secondary">No specific skills listed.</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Key Details</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-5 text-secondary">Duration</dt>
+        <dd class="col-sm-7 fw-medium"><%= internship.duration %></dd>
+        <dt class="col-sm-5 text-secondary">Location</dt>
+        <dd class="col-sm-7"><%= internship.location %></dd>
+        <dt class="col-sm-5 text-secondary">Stipend</dt>
+        <dd class="col-sm-7 fw-medium"><%= internship.stipendType === 'PAID' ? internship.stipend + ' / month' : 'UNPAID' %></dd>
+        <dt class="col-sm-5 text-secondary">Available Seats</dt>
+        <dd class="col-sm-7 fw-medium"><%= internship.availableSeats %> of <%= internship.totalSeats %></dd>
+        <dt class="col-sm-5 text-secondary">Deadline</dt>
+        <dd class="col-sm-7"><%= new Date(internship.applicationDeadline).toLocaleDateString() %></dd>
+        <dt class="col-sm-5 text-secondary">Program Period</dt>
+        <dd class="col-sm-7"><%= new Date(internship.startDate).toLocaleDateString() %> - <%= new Date(internship.endDate).toLocaleDateString() %></dd>
+      </dl>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-3">Apply for this Internship</h2>
+
+      <% if (!currentUser) { %>
+        <p class="small text-secondary mb-3">Sign in with your Intern account to submit an application and upload your resume.</p>
+        <a href="/login" class="btn btn-emerald w-100">Sign In to Apply</a>
+      <% } else if (currentUser.role !== 'INTERN') { %>
+        <div class="alert alert-info small mb-0">Only INTERN accounts can submit internship applications.</div>
+      <% } else if (existingApplication) { %>
+        <div class="alert alert-success small mb-3">
+          You have already applied to this internship (Status: <strong><%= existingApplication.status %></strong>).
+        </div>
+        <a href="/intern/applications/<%= existingApplication._id %>" class="btn btn-outline-emerald w-100">View My Application</a>
+      <% } else if (deadlinePassed) { %>
+        <div class="alert alert-warning small mb-0">The application deadline for this internship has passed.</div>
+      <% } else if (!seatsAvailable) { %>
+        <div class="alert alert-warning small mb-0">All seats for this internship are currently filled.</div>
+      <% } else { %>
+        <form action="/internships/<%= internship._id %>/apply" method="POST" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="mb-3">
+            <label for="resume" class="form-label">Resume (PDF, DOC, DOCX - max 5 MB)</label>
+            <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.doc,.docx" required />
+          </div>
+
+          <div class="mb-3">
+            <label for="relevantSkills" class="form-label">Relevant Skills (comma-separated)</label>
+            <input type="text" class="form-control" id="relevantSkills" name="relevantSkills" placeholder="Node.js, MongoDB, Bootstrap" />
+          </div>
+
+          <div class="mb-3">
+            <label for="coverLetter" class="form-label">Cover Letter (Optional)</label>
+            <textarea class="form-control" id="coverLetter" name="coverLetter" rows="4" maxlength="3000" placeholder="Briefly describe your interest and relevant experience..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-emerald w-100">Submit Application</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% if (currentUser) { %>
+  <%- include('../partials/portal-end') %>
+<% } else { %>
+  </main>
+  <%- include('../partials/footer') %>
+<% } %>

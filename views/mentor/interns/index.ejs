@@ -1,0 +1,47 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">Assigned Interns</h1>
+  <p class="text-secondary small mb-0">Active internship enrollments assigned to your mentorship.</p>
+</div>
+
+<div class="enterprise-card">
+  <% if (enrollments && enrollments.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Intern</th>
+            <th>Email</th>
+            <th>Internship</th>
+            <th>Status</th>
+            <th>Enrolled On</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% enrollments.forEach((en) => { %>
+            <tr>
+              <td class="fw-semibold"><%= en.intern ? en.intern.name : 'Intern' %></td>
+              <td class="text-secondary"><%= en.intern ? en.intern.email : '-' %></td>
+              <td><%= en.internship ? en.internship.title : '-' %></td>
+              <td><span class="badge-role"><%= en.enrollmentStatus %></span></td>
+              <td class="text-secondary"><%= new Date(en.enrollmentDate).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/mentor/interns/<%= en._id %>" class="btn btn-sm btn-light border">View Profile</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <%- include('../../partials/empty-state', {
+      icon: 'bi-people',
+      heading: 'No interns assigned yet',
+      message: 'When an administrator assigns accepted interns to you, they will appear here.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../../partials/portal-end') %>

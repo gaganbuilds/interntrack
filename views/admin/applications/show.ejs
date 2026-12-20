@@ -1,0 +1,102 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0">Application Review</h1>
+      <span class="badge-role"><%= application.status %></span>
+    </div>
+    <p class="text-secondary small mb-0">
+      <%= application.applicant ? application.applicant.name : '' %> &rarr;
+      <%= application.internship ? application.internship.title : '' %>
+    </p>
+  </div>
+  <a href="/admin/applications" class="btn btn-sm btn-light border">Back to Applications</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Applicant Information</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Name</dt>
+        <dd class="col-sm-8 fw-medium"><%= application.applicant ? application.applicant.name : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Email</dt>
+        <dd class="col-sm-8"><%= application.applicant ? application.applicant.email : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Phone</dt>
+        <dd class="col-sm-8"><%= application.applicant ? application.applicant.phone : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Resume</dt>
+        <dd class="col-sm-8">
+          <a href="/applications/<%= application._id %>/resume" class="link-emerald">
+            <i class="bi bi-download me-1"></i><%= application.resumeOriginalName || 'Download Resume' %>
+          </a>
+        </dd>
+        <dt class="col-sm-4 text-secondary">Skills</dt>
+        <dd class="col-sm-8"><%= (application.relevantSkills || []).join(', ') || 'None specified' %></dd>
+      </dl>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Cover Letter</h2>
+      <p class="small text-secondary mb-0" style="white-space: pre-line;">
+        <%= application.coverLetter || 'No cover letter submitted.' %>
+      </p>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 d-flex flex-column gap-4">
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-3">Update Application Decision</h2>
+      <% if (allowedTransitions && allowedTransitions.length > 0) { %>
+        <form action="/admin/applications/<%= application._id %>/status" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="mb-3">
+            <label for="status" class="form-label">Next Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <% allowedTransitions.forEach((nextStatus) => { %>
+                <option value="<%= nextStatus %>"><%= nextStatus %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="adminRemarks" class="form-label">Administrative Remarks</label>
+            <textarea class="form-control" id="adminRemarks" name="adminRemarks" rows="3"><%= application.adminRemarks || '' %></textarea>
+          </div>
+          <button type="submit" class="btn btn-emerald w-100">Update Status</button>
+        </form>
+      <% } else { %>
+        <p class="small text-secondary mb-0">No further status transitions are available for <%= application.status %>.</p>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Mentor Assignment</h2>
+      <p class="small text-secondary mb-3">
+        Current Mentor: <strong><%= application.assignedMentor ? application.assignedMentor.name : 'Unassigned' %></strong>
+      </p>
+      <% if (application.status === 'ACCEPTED') { %>
+        <form action="/admin/applications/<%= application._id %>/assign-mentor" method="POST" class="row g-2 align-items-end">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="col-12 col-sm-8">
+            <label for="mentorId" class="form-label">Select Active Mentor</label>
+            <select class="form-select" id="mentorId" name="mentorId" required>
+              <option value="">Choose a mentor...</option>
+              <% mentors.forEach((m) => { %>
+                <option value="<%= m._id %>" <%= application.assignedMentor && String(application.assignedMentor._id) === String(m._id) ? 'selected' : '' %>>
+                  <%= m.name %> (<%= m.email %>)
+                </option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12 col-sm-4">
+            <button type="submit" class="btn btn-emerald w-100">Assign</button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="alert alert-info small mb-0">Accept the application first to assign a mentor.</div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/portal-end') %>

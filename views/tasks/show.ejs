@@ -1,0 +1,122 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0"><%= task.title %></h1>
+      <span class="badge-role"><%= task.status %></span>
+      <span class="badge bg-light text-dark border"><%= task.priority %></span>
+    </div>
+    <p class="text-secondary small mb-0">
+      <%= task.internship ? task.internship.title : '' %> &bull;
+      Due <%= new Date(task.dueDate).toLocaleDateString() %>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/tasks/<%= task._id %>/edit" class="btn btn-sm btn-light border">Edit</a>
+    <% if (task.status === 'DRAFT') { %>
+      <form action="/tasks/<%= task._id %>/publish" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-sm btn-emerald">Publish</button>
+      </form>
+    <% } %>
+    <% if (task.status === 'PUBLISHED') { %>
+      <form action="/tasks/<%= task._id %>/close" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-sm btn-warning">Close Task</button>
+      </form>
+    <% } %>
+    <form action="/tasks/<%= task._id %>/delete" method="POST" class="d-inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button
+        type="submit"
+        class="btn btn-sm btn-outline-danger"
+        data-confirm-form
+        data-confirm-title="Delete Task"
+        data-confirm-message="Delete this task? Tasks with submissions cannot be deleted."
+        data-confirm-btn-class="btn-danger"
+        data-confirm-btn-text="Delete"
+      >Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-2">Description &amp; Instructions</h2>
+      <p class="small mb-3" style="white-space: pre-line;"><%= task.description %></p>
+      <% if (task.instructions) { %>
+        <h3 class="h6 fw-bold mb-2">Instructions</h3>
+        <p class="small text-secondary mb-3" style="white-space: pre-line;"><%= task.instructions %></p>
+      <% } %>
+      <% if (task.attachments && task.attachments.length > 0) { %>
+        <h3 class="h6 fw-bold mb-2">Attachments</h3>
+        <ul class="list-group list-group-flush small">
+          <% task.attachments.forEach((f) => { %>
+            <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+              <span><%= f.originalName %></span>
+              <a href="/tasks/<%= task._id %>/attachments/<%= f.fileId %>" class="btn btn-sm btn-light border">Download</a>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-3">Assigned Interns (<%= (task.assignedInterns || []).length %>)</h2>
+      <% if (task.assignedInterns && task.assignedInterns.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% task.assignedInterns.forEach((intern) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span class="fw-medium"><%= intern.name %></span>
+              <span class="text-secondary"><%= intern.email %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <p class="small text-secondary mb-0">No interns assigned yet.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-3">Submissions (<%= submissions.length %>)</h2>
+      <% if (submissions && submissions.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-enterprise mb-0">
+            <thead>
+              <tr>
+                <th>Intern</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% submissions.forEach((s) => { %>
+                <tr>
+                  <td class="fw-medium"><%= s.intern ? s.intern.name : 'Intern' %></td>
+                  <td>v<%= s.version %></td>
+                  <td><span class="badge-role"><%= s.status %></span></td>
+                  <td class="text-end">
+                    <a href="/reviews/submissions/<%= s._id %>" class="btn btn-sm btn-light border">Review</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty-state', {
+          icon: 'bi-inbox',
+          heading: 'No submissions yet',
+          message: 'Submissions from assigned interns will appear here.'
+        }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

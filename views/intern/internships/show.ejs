@@ -1,0 +1,118 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0"><%= enrollment.internship ? enrollment.internship.title : 'Enrolled Internship' %></h1>
+      <span class="badge-role"><%= enrollment.enrollmentStatus %></span>
+    </div>
+    <p class="text-secondary small mb-0">
+      <%= enrollment.internship ? enrollment.internship.domain : '' %> &bull;
+      <%= enrollment.internship ? enrollment.internship.workMode : '' %> &bull;
+      <%= enrollment.internship ? enrollment.internship.duration : '' %>
+    </p>
+  </div>
+  <a href="/intern/internships" class="btn btn-sm btn-light border">Back to My Internships</a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-2">Internship Overview</h2>
+      <p class="small text-secondary mb-3"><%= enrollment.internship ? enrollment.internship.shortDescription : '' %></p>
+      <p class="small mb-4" style="white-space: pre-line;"><%= enrollment.internship ? enrollment.internship.description : '' %></p>
+
+      <% if (enrollment.internship && enrollment.internship.requiredSkills && enrollment.internship.requiredSkills.length > 0) { %>
+        <h3 class="h6 fw-bold mb-2">Skills Covered</h3>
+        <div class="d-flex flex-wrap gap-1">
+          <% enrollment.internship.requiredSkills.forEach((skill) => { %>
+            <span class="badge bg-light text-dark border"><%= skill %></span>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Enrollment &amp; Mentor Details</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-5 text-secondary">Enrollment Status</dt>
+        <dd class="col-sm-7"><span class="badge-role"><%= enrollment.enrollmentStatus %></span></dd>
+        <dt class="col-sm-5 text-secondary">Enrolled On</dt>
+        <dd class="col-sm-7"><%= new Date(enrollment.enrollmentDate).toLocaleDateString() %></dd>
+        <dt class="col-sm-5 text-secondary">Start / End Dates</dt>
+        <dd class="col-sm-7"><%= new Date(enrollment.startDate).toLocaleDateString() %> - <%= new Date(enrollment.endDate).toLocaleDateString() %></dd>
+        <dt class="col-sm-5 text-secondary">Assigned Mentor</dt>
+        <dd class="col-sm-7">
+          <% if (enrollment.mentor) { %>
+            <div class="fw-medium"><%= enrollment.mentor.name %></div>
+            <div class="text-secondary" style="font-size: 0.78rem;"><%= enrollment.mentor.email %></div>
+          <% } else { %>
+            <span class="text-secondary">Pending assignment</span>
+          <% } %>
+        </dd>
+      </dl>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Task Completion Progress</h2>
+      <div class="d-flex justify-content-between small mb-2">
+        <span><%= progress.approvedTasks %> of <%= progress.totalTasks %> tasks approved</span>
+        <span class="fw-semibold text-success"><%= progress.percentage %>%</span>
+      </div>
+      <div class="progress" style="height: 8px;">
+        <div class="progress-bar bg-success" role="progressbar" style="width: <%= progress.percentage %>%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assigned Tasks for this Internship -->
+<div class="enterprise-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Assigned Tasks (<%= tasks.length %>)</h2>
+    <a href="/intern/submissions" class="small link-emerald">My Submissions</a>
+  </div>
+
+  <% if (tasks && tasks.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Priority</th>
+            <th>Due Date</th>
+            <th>Submission Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tasks.forEach((t) => { %>
+            <tr>
+              <td class="fw-semibold"><%= t.title %></td>
+              <td><span class="badge bg-light text-dark border"><%= t.priority %></span></td>
+              <td class="text-secondary"><%= new Date(t.dueDate).toLocaleDateString() %></td>
+              <td>
+                <span class="badge-role"><%= t.submission ? t.submission.status : 'NOT_SUBMITTED' %></span>
+              </td>
+              <td class="text-end">
+                <a href="/intern/tasks/<%= t._id %>" class="btn btn-sm btn-emerald">
+                  <%= t.submission ? 'View / Resubmit' : 'Open & Submit' %>
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <%- include('../../partials/empty-state', {
+      icon: 'bi-check2-square',
+      heading: 'No tasks assigned yet',
+      message: 'Your mentor or administrator will assign tasks for this internship soon.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../../partials/portal-end') %>

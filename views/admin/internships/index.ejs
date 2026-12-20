@@ -1,0 +1,99 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Internship Management</h1>
+    <p class="text-secondary small mb-0">Create, publish, close, and monitor internship opportunities.</p>
+  </div>
+  <a href="/admin/internships/create" class="btn btn-sm btn-emerald">
+    <i class="bi bi-plus-lg me-1"></i>Create Internship
+  </a>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/admin/internships" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="search" class="form-label">Search</label>
+      <input type="text" class="form-control" id="search" name="search" value="<%= filters.search %>" placeholder="Title, domain, or category..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="status" class="form-label">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All Statuses</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="workMode" class="form-label">Work Mode</label>
+      <select class="form-select" id="workMode" name="workMode">
+        <option value="">All Modes</option>
+        <% workModes.forEach((m) => { %>
+          <option value="<%= m %>" <%= filters.workMode === m ? 'selected' : '' %>><%= m %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Filter</button>
+      <a href="/admin/internships" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="enterprise-card">
+  <% if (internships && internships.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Domain</th>
+            <th>Mode</th>
+            <th>Seats</th>
+            <th>Applications</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% internships.forEach((item) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= item.title %></div>
+                <div class="text-secondary small"><%= item.duration %></div>
+              </td>
+              <td class="text-secondary"><%= item.domain %></td>
+              <td><span class="badge bg-light text-dark border"><%= item.workMode %></span></td>
+              <td>
+                <span class="fw-medium"><%= item.availableSeats %></span>
+                <span class="text-secondary small">/ <%= item.totalSeats %> avail.</span>
+              </td>
+              <td><span class="fw-medium"><%= item.applicationCount %></span></td>
+              <td class="text-secondary"><%= new Date(item.applicationDeadline).toLocaleDateString() %></td>
+              <td><span class="badge-role"><%= item.status %></span></td>
+              <td class="text-end">
+                <a href="/admin/internships/<%= item._id %>" class="btn btn-sm btn-light border">Manage</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../../partials/pagination', {
+      pagination,
+      baseUrl: '/admin/internships',
+      queryParams: filters
+    }) %>
+  <% } else { %>
+    <%- include('../../partials/empty-state', {
+      icon: 'bi-briefcase',
+      heading: 'No internships found',
+      message: 'Create a new internship opportunity or adjust your active filters.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../../partials/portal-end') %>

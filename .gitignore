@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+coverage/
+uploads/*
+!uploads/.gitkeep
+private_uploads/
+.DS_Store
+Thumbs.db

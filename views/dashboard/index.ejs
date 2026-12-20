@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main class="container py-5 flex-grow-1">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge-role mb-2 d-inline-block"><%= portalSection %></span>
+      <h1 class="h3 fw-bold mb-1"><%= title %></h1>
+      <p class="text-secondary mb-0"><%= description %></p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="enterprise-card h-100">
+        <div class="small text-secondary fw-semibold text-uppercase mb-2">Account Profile</div>
+        <div class="fw-bold fs-5 mb-1"><%= currentUser.name %></div>
+        <div class="text-secondary small mb-3"><%= currentUser.email %></div>
+        <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+          <span class="small text-secondary">Assigned Role</span>
+          <span class="badge-role"><%= currentUser.role %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <div class="enterprise-card h-100">
+        <div class="small text-secondary fw-semibold text-uppercase mb-2">Account Status</div>
+        <div class="fw-bold fs-5 mb-1 text-success">Active</div>
+        <p class="text-secondary small mb-0">
+          Your session is secured with MongoDB-backed session storage and CSRF protection.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-12 col-lg-4">
+      <div class="enterprise-card h-100">
+        <div class="small text-secondary fw-semibold text-uppercase mb-2">Portal Foundation</div>
+        <div class="fw-bold fs-5 mb-1">Sprint 01 Ready</div>
+        <p class="text-secondary small mb-0">
+          Role-based dashboards, internship modules, and mentor workflows will plug into this foundation.
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

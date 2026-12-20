@@ -1,0 +1,71 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Submission Reviews</h1>
+    <p class="text-secondary small mb-0">Review intern submissions, request resubmissions, or approve and evaluate.</p>
+  </div>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/reviews" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="status" class="form-label">Filter by Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">Pending Queue (Submitted / Under Review)</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Apply</button>
+      <a href="/reviews" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="enterprise-card">
+  <% if (submissions && submissions.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Intern</th>
+            <th>Task</th>
+            <th>Version</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% submissions.forEach((s) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= s.intern ? s.intern.name : 'Intern' %></div>
+                <div class="text-secondary small"><%= s.intern ? s.intern.email : '' %></div>
+              </td>
+              <td><%= s.task ? s.task.title : '-' %></td>
+              <td>v<%= s.version %></td>
+              <td><span class="badge-role"><%= s.status %></span></td>
+              <td class="text-secondary"><%= new Date(s.submittedAt).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/reviews/submissions/<%= s._id %>" class="btn btn-sm btn-emerald">Review</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../partials/pagination', { pagination, baseUrl: '/reviews', queryParams: filters }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-inbox',
+      heading: 'No submissions in queue',
+      message: 'Submissions awaiting review will appear here.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

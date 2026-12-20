@@ -1,0 +1,124 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0">Review Submission</h1>
+      <span class="badge-role"><%= submission.status %></span>
+      <span class="badge bg-light text-dark border">v<%= submission.version %></span>
+    </div>
+    <p class="text-secondary small mb-0">
+      <%= submission.intern ? submission.intern.name : '' %> &rarr;
+      <%= submission.task ? submission.task.title : '' %>
+    </p>
+  </div>
+  <a href="/reviews" class="btn btn-sm btn-light border">Back to Queue</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-2">Submitted Work</h2>
+      <p class="small mb-3" style="white-space: pre-line;"><%= submission.submissionText || 'No written text.' %></p>
+
+      <% if (submission.submissionUrl) { %>
+        <div class="mb-3 small">
+          <strong>Project URL:</strong>
+          <a href="<%= submission.submissionUrl %>" target="_blank" rel="noopener noreferrer" class="link-emerald">
+            <%= submission.submissionUrl %>
+          </a>
+        </div>
+      <% } %>
+
+      <h3 class="h6 fw-bold mb-2">Files</h3>
+      <% if (submission.submissionFiles && submission.submissionFiles.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% submission.submissionFiles.forEach((f) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span><%= f.originalName %></span>
+              <a href="/submissions/<%= submission._id %>/files/<%= f.fileId %>" class="btn btn-sm btn-light border">Download</a>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <p class="small text-secondary mb-0">No files attached.</p>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-3">Review Decision</h2>
+      <% if (allowedTransitions && allowedTransitions.length > 0) { %>
+        <form action="/reviews/submissions/<%= submission._id %>/status" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="mb-3">
+            <label for="status" class="form-label">Decision</label>
+            <select class="form-select" id="status" name="status" required>
+              <% allowedTransitions.forEach((s) => { %>
+                <option value="<%= s %>"><%= s %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="reviewRemarks" class="form-label">Review Remarks</label>
+            <textarea class="form-control" id="reviewRemarks" name="reviewRemarks" rows="3"><%= submission.reviewRemarks || '' %></textarea>
+          </div>
+          <button type="submit" class="btn btn-emerald w-100">Save Review Decision</button>
+        </form>
+      <% } else { %>
+        <p class="small text-secondary mb-0">No further transitions available.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-1">Task Performance Evaluation</h2>
+      <p class="text-secondary small mb-3">Score the submission and provide structured feedback.</p>
+
+      <form action="/reviews/submissions/<%= submission._id %>/evaluate" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label for="score" class="form-label">Score</label>
+            <input type="number" class="form-control" id="score" name="score" min="0" step="0.5" value="<%= evaluation ? evaluation.score : '' %>" required />
+          </div>
+          <div class="col-6">
+            <label for="maxScore" class="form-label">Max Score</label>
+            <input type="number" class="form-control" id="maxScore" name="maxScore" min="1" value="<%= evaluation ? evaluation.maxScore : 100 %>" required />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="result" class="form-label">Result</label>
+          <select class="form-select" id="result" name="result" required>
+            <% results.forEach((r) => { %>
+              <option value="<%= r %>" <%= evaluation && evaluation.result === r ? 'selected' : '' %>><%= r %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="strengths" class="form-label">Strengths</label>
+          <textarea class="form-control" id="strengths" name="strengths" rows="2"><%= evaluation ? evaluation.strengths : '' %></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="improvements" class="form-label">Areas for Improvement</label>
+          <textarea class="form-control" id="improvements" name="improvements" rows="2"><%= evaluation ? evaluation.improvements : '' %></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="overallFeedback" class="form-label">Overall Feedback</label>
+          <textarea class="form-control" id="overallFeedback" name="overallFeedback" rows="3"><%= evaluation ? evaluation.overallFeedback : '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-emerald w-100">
+          <%= evaluation ? 'Update Evaluation' : 'Submit Evaluation' %>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

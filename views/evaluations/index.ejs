@@ -1,0 +1,44 @@
+<%- include('../partials/portal-start') %>
+
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">My Evaluations</h1>
+  <p class="text-secondary small mb-0">Scores and mentor feedback across your evaluated tasks.</p>
+</div>
+
+<div class="enterprise-card">
+  <% if (evaluations && evaluations.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Score</th>
+            <th>Result</th>
+            <th>Evaluator</th>
+            <th>Evaluated On</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% evaluations.forEach((ev) => { %>
+            <tr>
+              <td class="fw-semibold"><%= ev.task ? ev.task.title : 'Task' %></td>
+              <td class="fw-bold text-success"><%= ev.score %> / <%= ev.maxScore %></td>
+              <td><span class="badge-role"><%= ev.result %></span></td>
+              <td class="text-secondary"><%= ev.evaluator ? ev.evaluator.name : '-' %></td>
+              <td class="text-secondary"><%= new Date(ev.evaluatedAt).toLocaleDateString() %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../partials/pagination', { pagination, baseUrl: '/intern/evaluations', queryParams: {} }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-clipboard-check',
+      heading: 'No evaluations yet',
+      message: 'Evaluations will appear here once your mentor or administrator grades your submissions.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

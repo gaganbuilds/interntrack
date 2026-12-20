@@ -1,0 +1,35 @@
+<% if (typeof pagination !== 'undefined' && pagination && pagination.totalPages > 1) { %>
+  <%
+    const buildPageUrl = (pageNum) => {
+      const params = new URLSearchParams();
+      if (typeof queryParams === 'object' && queryParams) {
+        Object.entries(queryParams).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            params.set(k, String(v));
+          }
+        });
+      }
+      params.set('page', String(pageNum));
+      return `${baseUrl}?${params.toString()}`;
+    };
+  %>
+  <nav aria-label="Pagination" class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3">
+    <div class="small text-secondary">
+      Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong>
+      (<%= pagination.total %> total)
+    </div>
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item <%= !pagination.hasPrev ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= pagination.hasPrev ? buildPageUrl(pagination.page - 1) : '#' %>">Previous</a>
+      </li>
+      <% for (let i = 1; i <= pagination.totalPages; i += 1) { %>
+        <li class="page-item <%= i === pagination.page ? 'active' : '' %>">
+          <a class="page-link" href="<%= buildPageUrl(i) %>"><%= i %></a>
+        </li>
+      <% } %>
+      <li class="page-item <%= !pagination.hasNext ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= pagination.hasNext ? buildPageUrl(pagination.page + 1) : '#' %>">Next</a>
+      </li>
+    </ul>
+  </nav>
+<% } %>

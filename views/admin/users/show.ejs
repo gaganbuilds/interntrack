@@ -1,0 +1,111 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">User Account Details</h1>
+    <p class="text-secondary small mb-0">Inspect user profile, manage role assignment, and control account status.</p>
+  </div>
+  <a href="/admin/users" class="btn btn-sm btn-light border">Back to Users</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card h-100">
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <% if (targetUser.profileImage) { %>
+          <img src="<%= targetUser.profileImage %>" alt="<%= targetUser.name %>" class="avatar-circle avatar-lg" />
+        <% } else { %>
+          <span class="avatar-circle avatar-lg"><%= targetUser.name.charAt(0).toUpperCase() %></span>
+        <% } %>
+        <div>
+          <h2 class="h5 fw-bold mb-1"><%= targetUser.name %></h2>
+          <span class="badge-role"><%= targetUser.role %></span>
+        </div>
+      </div>
+
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Email</dt>
+        <dd class="col-sm-8 fw-medium"><%= targetUser.email %></dd>
+
+        <dt class="col-sm-4 text-secondary">Phone</dt>
+        <dd class="col-sm-8 fw-medium"><%= targetUser.phone %></dd>
+
+        <dt class="col-sm-4 text-secondary">Status</dt>
+        <dd class="col-sm-8">
+          <% if (targetUser.isActive) { %>
+            <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+          <% } else { %>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">Inactive</span>
+          <% } %>
+        </dd>
+
+        <dt class="col-sm-4 text-secondary">Registered</dt>
+        <dd class="col-sm-8 text-secondary"><%= new Date(targetUser.createdAt).toLocaleString() %></dd>
+
+        <dt class="col-sm-4 text-secondary">Last Updated</dt>
+        <dd class="col-sm-8 text-secondary"><%= new Date(targetUser.updatedAt).toLocaleString() %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7 d-flex flex-column gap-4">
+    <!-- Role Management -->
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-1">Role Assignment</h2>
+      <p class="text-secondary small mb-3">
+        Changing a user's role revokes their active sessions and refresh tokens immediately.
+      </p>
+
+      <form action="/admin/users/<%= targetUser._id %>/role" method="POST" class="row g-2 align-items-end">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="col-12 col-sm-8">
+          <label for="role" class="form-label">Assigned Role</label>
+          <select class="form-select" id="role" name="role">
+            <% roles.forEach((r) => { %>
+              <option value="<%= r %>" <%= targetUser.role === r ? 'selected' : '' %>><%= r %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-12 col-sm-4">
+          <button
+            type="submit"
+            class="btn btn-emerald w-100"
+            data-confirm-form
+            data-confirm-title="Confirm Role Change"
+            data-confirm-message="Update <%= targetUser.name %>'s role? Existing sessions will be signed out."
+            data-confirm-btn-class="btn-emerald"
+            data-confirm-btn-text="Update Role"
+          >
+            Update Role
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Account Status Management -->
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-1">Account Status Control</h2>
+      <p class="text-secondary small mb-3">
+        Deactivating an account blocks login and revokes all active sessions and refresh tokens.
+      </p>
+
+      <form action="/admin/users/<%= targetUser._id %>/status" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="isActive" value="<%= targetUser.isActive ? 'false' : 'true' %>" />
+        <button
+          type="submit"
+          class="btn <%= targetUser.isActive ? 'btn-danger' : 'btn-emerald' %>"
+          data-confirm-form
+          data-confirm-title="<%= targetUser.isActive ? 'Deactivate User Account' : 'Activate User Account' %>"
+          data-confirm-message="Are you sure you want to <%= targetUser.isActive ? 'deactivate' : 'activate' %> <%= targetUser.name %>?"
+          data-confirm-btn-class="<%= targetUser.isActive ? 'btn-danger' : 'btn-emerald' %>"
+          data-confirm-btn-text="<%= targetUser.isActive ? 'Deactivate Account' : 'Activate Account' %>"
+        >
+          <%= targetUser.isActive ? 'Deactivate Account' : 'Activate Account' %>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/portal-end') %>

@@ -1,0 +1,49 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Submissions</h1>
+    <p class="text-secondary small mb-0">Track submission versions, review remarks, and evaluation scores.</p>
+  </div>
+  <a href="/intern/tasks" class="btn btn-sm btn-emerald">My Tasks</a>
+</div>
+
+<div class="enterprise-card">
+  <% if (submissions && submissions.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Version</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% submissions.forEach((s) => { %>
+            <tr>
+              <td class="fw-semibold"><%= s.task ? s.task.title : 'Task' %></td>
+              <td>v<%= s.version %></td>
+              <td><span class="badge-role"><%= s.status %></span></td>
+              <td class="text-secondary"><%= new Date(s.lastUpdatedAt || s.submittedAt).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/intern/submissions/<%= s._id %>" class="btn btn-sm btn-light border">View</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../partials/pagination', { pagination, baseUrl: '/intern/submissions', queryParams: filters }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-inbox',
+      heading: 'No submissions yet',
+      message: 'Submit work from your assigned tasks to see your submission history here.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

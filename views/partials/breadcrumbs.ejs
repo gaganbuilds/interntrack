@@ -1,0 +1,16 @@
+<% if (typeof breadcrumbs !== 'undefined' && Array.isArray(breadcrumbs) && breadcrumbs.length > 0) { %>
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0 small">
+      <% breadcrumbs.forEach((crumb, index) => { %>
+        <% const isLast = index === breadcrumbs.length - 1; %>
+        <li class="breadcrumb-item <%= isLast ? 'active fw-medium text-dark' : '' %>" <%= isLast ? 'aria-current="page"' : '' %>>
+          <% if (!isLast && crumb.href) { %>
+            <a href="<%= crumb.href %>" class="link-emerald"><%= crumb.label %></a>
+          <% } else { %>
+            <%= crumb.label %>
+          <% } %>
+        </li>
+      <% }); %>
+    </ol>
+  </nav>
+<% } %>

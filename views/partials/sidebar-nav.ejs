@@ -1,0 +1,112 @@
+<%
+  const role = currentUser ? currentUser.role : '';
+  const isPath = (prefix) => currentPath === prefix || currentPath.startsWith(prefix + '/');
+%>
+<div class="d-flex flex-column h-100 p-3">
+  <a class="d-flex align-items-center gap-2 text-decoration-none mb-4 px-2" href="/dashboard">
+    <span class="brand-mark">IT</span>
+    <div>
+      <div class="brand-text lh-1"><%= appName %></div>
+      <div class="text-secondary" style="font-size: 0.72rem;">Internship Portal</div>
+    </div>
+  </a>
+
+  <div class="small text-uppercase text-secondary fw-semibold px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.05em;">
+    Navigation
+  </div>
+
+  <nav class="nav flex-column flex-grow-1">
+    <% if (role === 'ADMIN') { %>
+      <a class="sidebar-nav-link <%= (currentPath === '/admin/dashboard' || currentPath === '/dashboard/admin') ? 'active' : '' %>" href="/admin/dashboard">
+        <span><i class="bi bi-grid-1x2 me-2"></i>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/admin/internships') ? 'active' : '' %>" href="/admin/internships">
+        <span><i class="bi bi-briefcase me-2"></i>Internships</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/admin/applications') ? 'active' : '' %>" href="/admin/applications">
+        <span><i class="bi bi-file-earmark-check me-2"></i>Applications</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/tasks') ? 'active' : '' %>" href="/tasks">
+        <span><i class="bi bi-list-task me-2"></i>Task Management</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/reviews') ? 'active' : '' %>" href="/reviews">
+        <span><i class="bi bi-inbox me-2"></i>Reviews</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/admin/certificates') ? 'active' : '' %>" href="/admin/certificates">
+        <span><i class="bi bi-award me-2"></i>Certificates</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/admin/users') ? 'active' : '' %>" href="/admin/users">
+        <span><i class="bi bi-people me-2"></i>User Management</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/notifications') ? 'active' : '' %>" href="/notifications">
+        <span><i class="bi bi-bell me-2"></i>Notifications</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/profile') ? 'active' : '' %>" href="/profile">
+        <span><i class="bi bi-person-badge me-2"></i>Profile</span>
+      </a>
+      <a class="sidebar-nav-link <%= currentPath === '/settings' ? 'active' : '' %>" href="/settings">
+        <span><i class="bi bi-sliders me-2"></i>Settings</span>
+      </a>
+    <% } else if (role === 'INTERN') { %>
+      <a class="sidebar-nav-link <%= (currentPath === '/intern/dashboard' || currentPath === '/dashboard/intern') ? 'active' : '' %>" href="/intern/dashboard">
+        <span><i class="bi bi-grid-1x2 me-2"></i>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/internships') ? 'active' : '' %>" href="/intern/internships">
+        <span><i class="bi bi-mortarboard me-2"></i>My Internships</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/internships') ? 'active' : '' %>" href="/internships">
+        <span><i class="bi bi-briefcase me-2"></i>Browse Internships</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/applications') ? 'active' : '' %>" href="/intern/applications">
+        <span><i class="bi bi-file-earmark-text me-2"></i>My Applications</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/tasks') ? 'active' : '' %>" href="/intern/tasks">
+        <span><i class="bi bi-check2-square me-2"></i>My Tasks</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/submissions') ? 'active' : '' %>" href="/intern/submissions">
+        <span><i class="bi bi-cloud-upload me-2"></i>My Submissions</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/evaluations') ? 'active' : '' %>" href="/intern/evaluations">
+        <span><i class="bi bi-clipboard-check me-2"></i>Evaluations</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/intern/certificates') ? 'active' : '' %>" href="/intern/certificates">
+        <span><i class="bi bi-award me-2"></i>Certificates</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/notifications') ? 'active' : '' %>" href="/notifications">
+        <span><i class="bi bi-bell me-2"></i>Notifications</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/profile') ? 'active' : '' %>" href="/profile">
+        <span><i class="bi bi-person-badge me-2"></i>My Profile</span>
+      </a>
+    <% } else if (role === 'MENTOR') { %>
+      <a class="sidebar-nav-link <%= (currentPath === '/mentor/dashboard' || currentPath === '/dashboard/mentor') ? 'active' : '' %>" href="/mentor/dashboard">
+        <span><i class="bi bi-grid-1x2 me-2"></i>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/mentor/interns') ? 'active' : '' %>" href="/mentor/interns">
+        <span><i class="bi bi-people me-2"></i>Assigned Interns</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/tasks') ? 'active' : '' %>" href="/tasks">
+        <span><i class="bi bi-list-task me-2"></i>Task Management</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/reviews') ? 'active' : '' %>" href="/reviews">
+        <span><i class="bi bi-inbox me-2"></i>Submissions</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/notifications') ? 'active' : '' %>" href="/notifications">
+        <span><i class="bi bi-bell me-2"></i>Notifications</span>
+      </a>
+      <a class="sidebar-nav-link <%= isPath('/profile') ? 'active' : '' %>" href="/profile">
+        <span><i class="bi bi-person-badge me-2"></i>My Profile</span>
+      </a>
+    <% } %>
+  </nav>
+
+  <div class="pt-3 border-top mt-3">
+    <form action="/logout" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</div>

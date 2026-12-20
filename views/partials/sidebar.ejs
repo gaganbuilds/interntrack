@@ -1,0 +1,15 @@
+<!-- Desktop Sidebar -->
+<aside class="portal-sidebar d-none d-lg-flex" aria-label="Primary sidebar">
+  <%- include('./sidebar-nav') %>
+</aside>
+
+<!-- Mobile Offcanvas Sidebar -->
+<div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 270px;">
+  <div class="offcanvas-header border-bottom py-2">
+    <span class="fw-bold" id="mobileSidebarLabel"><%= appName %> Menu</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <%- include('./sidebar-nav') %>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Tasks</h1>
+    <p class="text-secondary small mb-0">View assigned internship tasks, deadlines, and submission status.</p>
+  </div>
+  <a href="/intern/submissions" class="btn btn-sm btn-outline-emerald">My Submissions</a>
+</div>
+
+<div class="enterprise-card mb-4">
+  <form action="/intern/tasks" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="search" class="form-label">Search</label>
+      <input type="text" class="form-control" id="search" name="search" value="<%= filters.search %>" placeholder="Search task title..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="status" class="form-label">Task Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="priority" class="form-label">Priority</label>
+      <select class="form-select" id="priority" name="priority">
+        <option value="">All</option>
+        <% priorities.forEach((p) => { %>
+          <option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= p %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-emerald flex-grow-1">Filter</button>
+      <a href="/intern/tasks" class="btn btn-light border">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="enterprise-card">
+  <% if (tasks && tasks.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Internship</th>
+            <th>Priority</th>
+            <th>Due Date</th>
+            <th>Submission Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tasks.forEach((t) => { %>
+            <tr>
+              <td class="fw-semibold"><%= t.title %></td>
+              <td class="text-secondary"><%= t.internship ? t.internship.title : '-' %></td>
+              <td><span class="badge bg-light text-dark border"><%= t.priority %></span></td>
+              <td class="text-secondary"><%= new Date(t.dueDate).toLocaleDateString() %></td>
+              <td>
+                <span class="badge-role">
+                  <%= t.mySubmission ? t.mySubmission.status : 'NOT_SUBMITTED' %>
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="/intern/tasks/<%= t._id %>" class="btn btn-sm btn-emerald">Open</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../partials/pagination', { pagination, baseUrl: '/intern/tasks', queryParams: filters }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-check2-square',
+      heading: 'No tasks assigned yet',
+      message: 'Tasks assigned to you by your mentor or administrator will appear here.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

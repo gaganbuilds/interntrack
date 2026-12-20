@@ -1,0 +1,14 @@
+<div class="enterprise-card h-100">
+  <div class="d-flex align-items-start justify-content-between gap-2">
+    <div>
+      <div class="small text-secondary fw-semibold mb-1"><%= label %></div>
+      <div class="stat-card-value"><%= value %></div>
+      <% if (typeof subtitle !== 'undefined' && subtitle) { %>
+        <div class="small text-secondary mt-1"><%= subtitle %></div>
+      <% } %>
+    </div>
+    <div class="stat-icon-box">
+      <i class="bi <%= icon || 'bi-bar-chart' %>"></i>
+    </div>
+  </div>
+</div>

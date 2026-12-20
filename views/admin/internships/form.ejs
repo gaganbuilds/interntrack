@@ -1,0 +1,113 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1"><%= mode === 'edit' ? 'Edit Internship' : 'Create Internship' %></h1>
+    <p class="text-secondary small mb-0">Configure internship details, eligibility, stipend, and seat capacity.</p>
+  </div>
+  <a href="/admin/internships" class="btn btn-sm btn-light border">Back to Internships</a>
+</div>
+
+<div class="enterprise-card">
+  <form action="<%= actionUrl %>" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="row g-3">
+      <div class="col-12 col-md-8">
+        <label for="title" class="form-label">Internship Title</label>
+        <input type="text" class="form-control" id="title" name="title" value="<%= formData.title || '' %>" required />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="duration" class="form-label">Duration</label>
+        <input type="text" class="form-control" id="duration" name="duration" value="<%= formData.duration || '' %>" placeholder="e.g. 12 weeks" required />
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label for="domain" class="form-label">Domain</label>
+        <input type="text" class="form-control" id="domain" name="domain" value="<%= formData.domain || '' %>" placeholder="e.g. Software Engineering" required />
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="category" class="form-label">Category</label>
+        <input type="text" class="form-control" id="category" name="category" value="<%= formData.category || '' %>" placeholder="e.g. Backend Development" required />
+      </div>
+
+      <div class="col-12">
+        <label for="shortDescription" class="form-label">Short Description</label>
+        <input type="text" class="form-control" id="shortDescription" name="shortDescription" maxlength="300" value="<%= formData.shortDescription || '' %>" required />
+      </div>
+
+      <div class="col-12">
+        <label for="description" class="form-label">Full Description</label>
+        <textarea class="form-control" id="description" name="description" rows="4" required><%= formData.description || '' %></textarea>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label for="requiredSkills" class="form-label">Required Skills (comma-separated)</label>
+        <input type="text" class="form-control" id="requiredSkills" name="requiredSkills" value="<%= formData.requiredSkills || '' %>" placeholder="Node.js, Express, MongoDB" />
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="eligibility" class="form-label">Eligibility Criteria</label>
+        <input type="text" class="form-control" id="eligibility" name="eligibility" value="<%= formData.eligibility || '' %>" placeholder="B.Tech / B.Sc CS students in final year" required />
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label for="workMode" class="form-label">Work Mode</label>
+        <select class="form-select" id="workMode" name="workMode" required>
+          <% workModes.forEach((m) => { %>
+            <option value="<%= m %>" <%= formData.workMode === m ? 'selected' : '' %>><%= m %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="location" value="<%= formData.location || '' %>" placeholder="Remote / Bengaluru" required />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="totalSeats" class="form-label">Total Seats</label>
+        <input type="number" class="form-control" id="totalSeats" name="totalSeats" min="1" value="<%= formData.totalSeats || 1 %>" required />
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label for="stipendType" class="form-label">Stipend Type</label>
+        <select class="form-select" id="stipendType" name="stipendType" required>
+          <% stipendTypes.forEach((t) => { %>
+            <option value="<%= t %>" <%= formData.stipendType === t ? 'selected' : '' %>><%= t %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="stipend" class="form-label">Monthly Stipend</label>
+        <input type="number" class="form-control" id="stipend" name="stipend" min="0" step="0.01" value="<%= formData.stipend !== undefined ? formData.stipend : 0 %>" />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="assignedMentor" class="form-label">Default Mentor (Optional)</label>
+        <select class="form-select" id="assignedMentor" name="assignedMentor">
+          <option value="">Unassigned</option>
+          <% mentors.forEach((m) => { %>
+            <option value="<%= m._id %>" <%= String(formData.assignedMentor || '') === String(m._id) ? 'selected' : '' %>><%= m.name %> (<%= m.email %>)</option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label for="applicationDeadline" class="form-label">Application Deadline</label>
+        <input type="date" class="form-control" id="applicationDeadline" name="applicationDeadline" value="<%= formData.applicationDeadline || '' %>" required />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="startDate" class="form-label">Start Date</label>
+        <input type="date" class="form-control" id="startDate" name="startDate" value="<%= formData.startDate || '' %>" required />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="endDate" class="form-label">End Date</label>
+        <input type="date" class="form-control" id="endDate" name="endDate" value="<%= formData.endDate || '' %>" required />
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4 pt-3 border-top">
+      <button type="submit" class="btn btn-emerald"><%= mode === 'edit' ? 'Save Changes' : 'Create Draft' %></button>
+      <a href="/admin/internships" class="btn btn-light border">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../../partials/portal-end') %>

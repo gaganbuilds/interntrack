@@ -1,0 +1,121 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">Certificate Management</h1>
+  <p class="text-secondary small mb-0">Review intern completion eligibility, issue PDF certificates, or revoke issued certificates.</p>
+</div>
+
+<div class="enterprise-card mb-4">
+  <h2 class="h6 fw-bold mb-3">Intern Eligibility Overview</h2>
+  <% if (candidates && candidates.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Intern</th>
+            <th>Internship</th>
+            <th>Tasks Approved</th>
+            <th>Evaluated</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% candidates.forEach((c) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= c.enrollment.intern ? c.enrollment.intern.name : '-' %></div>
+                <div class="text-secondary small"><%= c.enrollment.intern ? c.enrollment.intern.email : '' %></div>
+              </td>
+              <td><%= c.enrollment.internship ? c.enrollment.internship.title : '-' %></td>
+              <td><%= c.approvedTasks %> / <%= c.totalTasks %></td>
+              <td><%= c.evaluatedTasks %> / <%= c.totalTasks %></td>
+              <td><%= c.finalScore !== null ? c.finalScore + '% (' + c.grade + ')' : '-' %></td>
+              <td>
+                <% if (c.activeCertificate) { %>
+                  <span class="badge bg-success-subtle text-success-emphasis">Issued</span>
+                <% } else if (c.eligible) { %>
+                  <span class="badge-role">Eligible</span>
+                <% } else { %>
+                  <span class="badge bg-warning-subtle text-warning-emphasis" title="<%= c.reasons.join(' ') %>">Pending</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <% if (c.activeCertificate) { %>
+                  <form action="/admin/certificates/issue/<%= c.enrollment._id %>" method="POST" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="reissue" value="true" />
+                    <button type="submit" class="btn btn-sm btn-outline-emerald">Reissue</button>
+                  </form>
+                <% } else if (c.eligible) { %>
+                  <form action="/admin/certificates/issue/<%= c.enrollment._id %>" method="POST" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-sm btn-emerald">Issue Certificate</button>
+                  </form>
+                <% } else { %>
+                  <span class="small text-secondary"><%= c.reasons[0] || 'Not eligible' %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <%- include('../../partials/empty-state', { icon: 'bi-award', heading: 'No enrollments found', message: 'Enrolled interns will appear here for certificate eligibility checks.' }) %>
+  <% } %>
+</div>
+
+<div class="enterprise-card">
+  <h2 class="h6 fw-bold mb-3">Issued Certificate History (<%= certificates.length %>)</h2>
+  <% if (certificates && certificates.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Certificate ID</th>
+            <th>Intern</th>
+            <th>Internship</th>
+            <th>Status</th>
+            <th>Issued On</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% certificates.forEach((cert) => { %>
+            <tr>
+              <td class="fw-semibold"><%= cert.certificateId %></td>
+              <td><%= cert.intern ? cert.intern.name : '-' %></td>
+              <td><%= cert.internship ? cert.internship.title : '-' %></td>
+              <td><span class="badge-role"><%= cert.status %></span></td>
+              <td class="text-secondary"><%= new Date(cert.issueDate).toLocaleDateString() %></td>
+              <td class="text-end">
+                <a href="/certificates/<%= cert._id %>/download" class="btn btn-sm btn-light border">PDF</a>
+                <% if (cert.status === 'ISSUED') { %>
+                  <form action="/admin/certificates/<%= cert._id %>/revoke" method="POST" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="reason" value="Revoked by administrator" />
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline-danger"
+                      data-confirm-form
+                      data-confirm-title="Revoke Certificate"
+                      data-confirm-message="Revoke certificate <%= cert.certificateId %>?"
+                      data-confirm-btn-class="btn-danger"
+                      data-confirm-btn-text="Revoke"
+                    >Revoke</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <%- include('../../partials/empty-state', { icon: 'bi-award', heading: 'No certificates issued yet', message: 'Issued certificates will appear here.' }) %>
+  <% } %>
+</div>
+
+<%- include('../../partials/portal-end') %>

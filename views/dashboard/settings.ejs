@@ -1,0 +1,48 @@
+<%- include('../partials/portal-start') %>
+
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">Platform Settings</h1>
+  <p class="text-secondary small mb-0">Runtime security and authentication configuration summary.</p>
+</div>
+
+<div class="enterprise-card">
+  <h2 class="h6 fw-bold mb-3">Active Security Policy</h2>
+  <div class="table-responsive">
+    <table class="table table-enterprise mb-0">
+      <tbody>
+        <tr>
+          <th style="width: 260px;">Environment</th>
+          <td><span class="badge bg-secondary-subtle text-secondary-emphasis"><%= settingsSummary.environment %></span></td>
+        </tr>
+        <tr>
+          <th>Session Lifetime</th>
+          <td><%= settingsSummary.sessionMaxAgeHours %> hours (MongoDB-backed via connect-mongo)</td>
+        </tr>
+        <tr>
+          <th>JWT Access Token TTL</th>
+          <td><%= settingsSummary.jwtAccessExpiresIn %></td>
+        </tr>
+        <tr>
+          <th>JWT Refresh Token TTL</th>
+          <td><%= settingsSummary.jwtRefreshExpiresIn %> (with rotation &amp; reuse detection)</td>
+        </tr>
+        <tr>
+          <th>Password Reset Window</th>
+          <td><%= settingsSummary.passwordResetMinutes %> minutes</td>
+        </tr>
+        <tr>
+          <th>SMTP Mail Transport</th>
+          <td>
+            <% if (settingsSummary.smtpConfigured) { %>
+              <span class="badge bg-success-subtle text-success-emphasis">Configured</span>
+            <% } else { %>
+              <span class="badge bg-warning-subtle text-warning-emphasis">Pending Sprint Integration</span>
+            <% } %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

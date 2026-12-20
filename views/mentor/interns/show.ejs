@@ -1,0 +1,49 @@
+<%- include('../../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1"><%= enrollment.intern ? enrollment.intern.name : 'Assigned Intern' %></h1>
+    <p class="text-secondary small mb-0"><%= enrollment.internship ? enrollment.internship.title : '' %></p>
+  </div>
+  <a href="/mentor/interns" class="btn btn-sm btn-light border">Back to Assigned Interns</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-3">Intern Profile</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Name</dt>
+        <dd class="col-sm-8 fw-medium"><%= enrollment.intern ? enrollment.intern.name : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Email</dt>
+        <dd class="col-sm-8"><%= enrollment.intern ? enrollment.intern.email : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Phone</dt>
+        <dd class="col-sm-8"><%= enrollment.intern ? enrollment.intern.phone : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Enrollment</dt>
+        <dd class="col-sm-8"><span class="badge-role"><%= enrollment.enrollmentStatus %></span></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-3">Internship Program Details</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Program</dt>
+        <dd class="col-sm-8 fw-medium"><%= enrollment.internship ? enrollment.internship.title : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Domain</dt>
+        <dd class="col-sm-8"><%= enrollment.internship ? enrollment.internship.domain : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Work Mode</dt>
+        <dd class="col-sm-8"><%= enrollment.internship ? enrollment.internship.workMode : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Duration</dt>
+        <dd class="col-sm-8"><%= enrollment.internship ? enrollment.internship.duration : '-' %></dd>
+        <dt class="col-sm-4 text-secondary">Dates</dt>
+        <dd class="col-sm-8">
+          <%= new Date(enrollment.startDate).toLocaleDateString() %> - <%= new Date(enrollment.endDate).toLocaleDateString() %>
+        </dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/portal-end') %>

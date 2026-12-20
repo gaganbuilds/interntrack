@@ -1,0 +1,57 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main class="auth-wrapper">
+  <div class="auth-card" style="max-width: 560px;">
+    <div class="mb-4">
+      <h1 class="auth-title mb-1">Certificate Verification</h1>
+      <p class="auth-subtitle mb-0">Verify the authenticity of an InternTrack / LearnDepth Academy certificate.</p>
+    </div>
+
+    <form action="/certificates/verify" method="GET" class="d-flex gap-2 mb-4">
+      <input
+        type="text"
+        class="form-control"
+        name="code"
+        value="<%= queryCode %>"
+        placeholder="Enter Certificate ID or Verification Code"
+        required
+      />
+      <button type="submit" class="btn btn-emerald">Verify</button>
+    </form>
+
+    <% if (searched) { %>
+      <% if (result) { %>
+        <div class="border rounded p-3 <%= result.valid ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle' %>">
+          <div class="fw-bold mb-2">
+            <% if (result.valid) { %>
+              <i class="bi bi-patch-check-fill text-success me-1"></i>Valid Certificate
+            <% } else { %>
+              <i class="bi bi-x-octagon-fill text-danger me-1"></i>Certificate REVOKED
+            <% } %>
+          </div>
+          <dl class="row small mb-0">
+            <dt class="col-sm-5 text-secondary">Certificate ID</dt>
+            <dd class="col-sm-7 fw-semibold"><%= result.certificateId %></dd>
+            <dt class="col-sm-5 text-secondary">Intern Name</dt>
+            <dd class="col-sm-7 fw-semibold"><%= result.internName %></dd>
+            <dt class="col-sm-5 text-secondary">Internship</dt>
+            <dd class="col-sm-7"><%= result.internshipTitle %></dd>
+            <dt class="col-sm-5 text-secondary">Completion Date</dt>
+            <dd class="col-sm-7"><%= new Date(result.completionDate).toLocaleDateString() %></dd>
+            <dt class="col-sm-5 text-secondary">Issue Date</dt>
+            <dd class="col-sm-7"><%= new Date(result.issueDate).toLocaleDateString() %></dd>
+            <dt class="col-sm-5 text-secondary">Status</dt>
+            <dd class="col-sm-7 fw-semibold"><%= result.status %></dd>
+          </dl>
+        </div>
+      <% } else { %>
+        <div class="alert alert-warning small mb-0">
+          No certificate matched the provided Certificate ID or Verification Code.
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

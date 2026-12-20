@@ -1,0 +1,170 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Welcome, <%= profile.name %></h1>
+    <p class="text-secondary small mb-0">
+      Mentor workspace overview, assigned interns, and upcoming review queues.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/mentor/interns" class="btn btn-sm btn-emerald">
+      <i class="bi bi-people me-1"></i>Assigned Interns (<%= assignedInternsCount %>)
+    </a>
+    <a href="/profile" class="btn btn-sm btn-outline-emerald">
+      <i class="bi bi-person-badge me-1"></i>My Profile
+    </a>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <%- include('../partials/stat-card', {
+      label: 'Assigned Interns',
+      value: assignedInternsCount,
+      icon: 'bi-people-fill',
+      subtitle: 'Active internship enrollments'
+    }) %>
+  </div>
+  <div class="col-12 col-md-4">
+    <%- include('../partials/stat-card', {
+      label: 'Active Interns in Portal',
+      value: activeInternCount,
+      icon: 'bi-mortarboard',
+      subtitle: 'Registered & active intern accounts'
+    }) %>
+  </div>
+  <div class="col-12 col-md-4">
+    <%- include('../partials/stat-card', {
+      label: 'Tasks & Reviews',
+      value: stats.tasksCreated + ' / ' + stats.pendingReviews,
+      icon: 'bi-list-task',
+      subtitle: stats.evaluationsCompleted + ' evaluations completed'
+    }) %>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Assigned Interns List -->
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Assigned Interns</h2>
+        <a href="/mentor/interns" class="small link-emerald">View all</a>
+      </div>
+      <% if (assignedEnrollments && assignedEnrollments.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-enterprise mb-0">
+            <thead>
+              <tr>
+                <th>Intern</th>
+                <th>Program</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% assignedEnrollments.forEach((en) => { %>
+                <tr>
+                  <td class="fw-medium"><%= en.intern ? en.intern.name : 'Intern' %></td>
+                  <td class="text-secondary"><%= en.internship ? en.internship.title : '-' %></td>
+                  <td><span class="badge-role"><%= en.enrollmentStatus %></span></td>
+                  <td class="text-end">
+                    <a href="/mentor/interns/<%= en._id %>" class="btn btn-sm btn-light border">Profile</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty-state', {
+          icon: 'bi-clock-history',
+          heading: 'No mentoring activity yet',
+          message: 'Interns assigned to you by an administrator will appear here.'
+        }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Mentor Profile & Quick Actions -->
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-3">Mentor Profile</h2>
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <% if (profile.profileImage) { %>
+          <img src="<%= profile.profileImage %>" alt="<%= profile.name %>" class="avatar-circle" style="width: 56px; height: 56px;" />
+        <% } else { %>
+          <span class="avatar-circle" style="width: 56px; height: 56px; font-size: 1.25rem;">
+            <%= profile.name.charAt(0).toUpperCase() %>
+          </span>
+        <% } %>
+        <div>
+          <div class="fw-bold"><%= profile.name %></div>
+          <div class="text-secondary small"><%= profile.email %></div>
+          <div class="text-secondary small"><%= profile.phone %></div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2 mt-4">
+        <a href="/profile/edit" class="btn btn-sm btn-emerald">Edit Profile Details</a>
+        <a href="/profile" class="btn btn-sm btn-light border">Security &amp; Password Settings</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tasks & Submissions -->
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Upcoming Task Deadlines</h2>
+        <a href="/tasks" class="small link-emerald">Manage tasks</a>
+      </div>
+      <% if (upcomingDeadlines && upcomingDeadlines.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% upcomingDeadlines.forEach((t) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <a href="/tasks/<%= t._id %>" class="link-emerald"><%= t.title %></a>
+              <span class="text-secondary"><%= new Date(t.dueDate).toLocaleDateString() %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <%- include('../partials/empty-state', {
+          icon: 'bi-list-task',
+          heading: 'No tasks created yet',
+          message: 'Create tasks for your assigned interns to track deadlines.'
+        }) %>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Pending Submissions to Review</h2>
+        <a href="/reviews" class="small link-emerald">Review queue</a>
+      </div>
+      <% if (pendingSubmissions && pendingSubmissions.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% pendingSubmissions.forEach((s) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span><%= s.intern ? s.intern.name : 'Intern' %> &mdash; <%= s.task ? s.task.title : '' %></span>
+              <a href="/reviews/submissions/<%= s._id %>" class="btn btn-sm btn-light border">Review</a>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <%- include('../partials/empty-state', {
+          icon: 'bi-inbox',
+          heading: 'No submissions pending review',
+          message: 'Submitted deliverables from your assigned interns will appear here for evaluation.'
+        }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

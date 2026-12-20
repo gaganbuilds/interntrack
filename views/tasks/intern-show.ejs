@@ -1,0 +1,87 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0"><%= task.title %></h1>
+      <span class="badge-role"><%= task.status %></span>
+      <span class="badge bg-light text-dark border"><%= task.priority %></span>
+    </div>
+    <p class="text-secondary small mb-0">
+      <%= task.internship ? task.internship.title : '' %> &bull;
+      Due <%= new Date(task.dueDate).toLocaleString() %>
+    </p>
+  </div>
+  <a href="/intern/tasks" class="btn btn-sm btn-light border">Back to Tasks</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-2">Task Brief</h2>
+      <p class="small mb-3" style="white-space: pre-line;"><%= task.description %></p>
+      <% if (task.instructions) { %>
+        <h3 class="h6 fw-bold mb-2">Instructions</h3>
+        <p class="small text-secondary mb-3" style="white-space: pre-line;"><%= task.instructions %></p>
+      <% } %>
+      <% if (task.attachments && task.attachments.length > 0) { %>
+        <h3 class="h6 fw-bold mb-2">Reference Attachments</h3>
+        <ul class="list-group list-group-flush small">
+          <% task.attachments.forEach((f) => { %>
+            <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+              <span><%= f.originalName %></span>
+              <a href="/tasks/<%= task._id %>/attachments/<%= f.fileId %>" class="btn btn-sm btn-light border">Download</a>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Submit Work</h2>
+        <% if (mySubmission) { %>
+          <span class="badge-role"><%= mySubmission.status %> (v<%= mySubmission.version %>)</span>
+        <% } %>
+      </div>
+
+      <% if (mySubmission && (mySubmission.status === 'APPROVED' || mySubmission.status === 'REJECTED')) { %>
+        <div class="alert alert-info small mb-3">
+          This submission is marked <strong><%= mySubmission.status %></strong> and is locked unless resubmission is requested.
+        </div>
+        <a href="/intern/submissions/<%= mySubmission._id %>" class="btn btn-outline-emerald w-100">View Submission &amp; Feedback</a>
+      <% } else if (task.status !== 'PUBLISHED') { %>
+        <div class="alert alert-warning small mb-0">This task is closed and no longer accepts submissions.</div>
+      <% } else if (deadlinePassed) { %>
+        <div class="alert alert-warning small mb-0">The deadline for this task has passed.</div>
+      <% } else { %>
+        <form action="/intern/tasks/<%= task._id %>/submit" method="POST" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="mb-3">
+            <label for="submissionText" class="form-label">Written Response / Notes</label>
+            <textarea class="form-control" id="submissionText" name="submissionText" rows="4"><%= mySubmission ? mySubmission.submissionText : '' %></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="submissionUrl" class="form-label">Project / GitHub URL (Optional)</label>
+            <input type="url" class="form-control" id="submissionUrl" name="submissionUrl" value="<%= mySubmission ? mySubmission.submissionUrl : '' %>" placeholder="https://github.com/..." />
+          </div>
+
+          <div class="mb-3">
+            <label for="submissionFiles" class="form-label">Supporting Files (PDF, DOC, DOCX, ZIP, Images - max 5 MB each)</label>
+            <input type="file" class="form-control" id="submissionFiles" name="submissionFiles" multiple />
+          </div>
+
+          <button type="submit" class="btn btn-emerald w-100">
+            <%= mySubmission ? 'Resubmit Work' : 'Submit Task' %>
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

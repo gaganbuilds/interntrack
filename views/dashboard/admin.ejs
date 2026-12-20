@@ -1,0 +1,204 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Administrator Overview</h1>
+    <p class="text-secondary small mb-0">
+      Live platform metrics, internship pipelines, applications, and user distribution from MongoDB.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/admin/internships" class="btn btn-sm btn-emerald">
+      <i class="bi bi-briefcase me-1"></i>Internships
+    </a>
+    <a href="/admin/applications" class="btn btn-sm btn-outline-emerald">
+      <i class="bi bi-file-earmark-check me-1"></i>Applications
+    </a>
+    <a href="/admin/users" class="btn btn-sm btn-light border">
+      <i class="bi bi-people me-1"></i>Users
+    </a>
+  </div>
+</div>
+
+<!-- User & Portal Statistics -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Total Users', value: stats.totalUsers, icon: 'bi-people-fill', subtitle: stats.activeUsers + ' active / ' + stats.inactiveUsers + ' inactive' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Total Internships', value: stats.totalInternships, icon: 'bi-briefcase-fill', subtitle: stats.publishedInternships + ' published / ' + stats.closedInternships + ' closed' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Applications', value: stats.totalApplications, icon: 'bi-file-earmark-text-fill', subtitle: stats.pendingApplications + ' pending / ' + stats.shortlistedApplicants + ' shortlisted' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Active Enrollments', value: stats.activeEnrollments, icon: 'bi-person-check-fill', subtitle: stats.acceptedApplicants + ' accepted applicants' }) %>
+  </div>
+</div>
+
+<!-- Tasks, Reviews, Evaluations & Certificates Statistics -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Tasks', value: stats.totalTasks, icon: 'bi-list-task', subtitle: stats.publishedTasks + ' published' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Submissions', value: stats.totalSubmissions, icon: 'bi-inbox-fill', subtitle: stats.pendingReviews + ' pending / ' + stats.resubmissionRequests + ' resubmit' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Evaluations', value: stats.evaluationsCompleted, icon: 'bi-clipboard-check-fill', subtitle: stats.approvedSubmissions + ' approved submissions' }) %>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <%- include('../partials/stat-card', { label: 'Certificates Issued', value: stats.certificatesIssued, icon: 'bi-award-fill', subtitle: 'Verified completions' }) %>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- User Distribution Chart -->
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-1">User Role Distribution</h2>
+      <p class="text-secondary small mb-3">
+        <%= stats.totalInterns %> Interns &bull; <%= stats.totalMentors %> Mentors &bull; <%= stats.totalAdmins %> Admins
+      </p>
+      <div style="height: 240px;">
+        <canvas
+          id="userDistributionChart"
+          data-interns="<%= stats.totalInterns %>"
+          data-mentors="<%= stats.totalMentors %>"
+          data-admins="<%= stats.totalAdmins %>"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Applications -->
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Recent Applications</h2>
+          <div class="text-secondary small">Latest intern submissions awaiting review.</div>
+        </div>
+        <a href="/admin/applications" class="small link-emerald">View all</a>
+      </div>
+
+      <% if (recentApplications && recentApplications.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-enterprise mb-0">
+            <thead>
+              <tr>
+                <th>Applicant</th>
+                <th>Internship</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentApplications.forEach((app) => { %>
+                <tr>
+                  <td class="fw-medium"><%= app.applicant ? app.applicant.name : 'Unknown' %></td>
+                  <td class="text-secondary"><%= app.internship ? app.internship.title : '-' %></td>
+                  <td><span class="badge-role"><%= app.status %></span></td>
+                  <td class="text-end">
+                    <a href="/admin/applications/<%= app._id %>" class="btn btn-sm btn-light border">Review</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty-state', { icon: 'bi-inbox', heading: 'No applications yet', message: 'Submitted internship applications will appear here.' }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Internship Postings -->
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Internship Postings</h2>
+        <a href="/admin/internships" class="small link-emerald">Manage all</a>
+      </div>
+      <% if (recentInternships && recentInternships.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-enterprise mb-0">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Seats</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentInternships.forEach((i) => { %>
+                <tr>
+                  <td class="fw-medium"><%= i.title %></td>
+                  <td class="text-secondary"><%= Math.max(0, i.totalSeats - (i.occupiedSeats || 0)) %> / <%= i.totalSeats %></td>
+                  <td><span class="badge-role"><%= i.status %></span></td>
+                  <td class="text-end">
+                    <a href="/admin/internships/<%= i._id %>" class="btn btn-sm btn-light border">Open</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty-state', { icon: 'bi-briefcase', heading: 'No internships created yet', message: 'Create your first internship opportunity to get started.' }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Recently Registered Users -->
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recently Registered Users</h2>
+        <a href="/admin/users" class="small link-emerald">View all users</a>
+      </div>
+      <% if (recentUsers && recentUsers.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-enterprise mb-0">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentUsers.forEach((u) => { %>
+                <tr>
+                  <td>
+                    <div class="fw-medium"><%= u.name %></div>
+                    <div class="text-secondary" style="font-size: 0.78rem;"><%= u.email %></div>
+                  </td>
+                  <td><span class="badge-role"><%= u.role %></span></td>
+                  <td>
+                    <% if (u.isActive) { %>
+                      <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                    <% } else { %>
+                      <span class="badge bg-secondary-subtle text-secondary-emphasis">Inactive</span>
+                    <% } %>
+                  </td>
+                  <td class="text-end">
+                    <a href="/admin/users/<%= u._id %>" class="btn btn-sm btn-light border">Inspect</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty-state', { icon: 'bi-people', heading: 'No users found', message: 'Registered users will appear here.' }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

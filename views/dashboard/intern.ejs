@@ -1,0 +1,241 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Welcome, <%= profile.name %></h1>
+    <p class="text-secondary small mb-0">
+      Track your internship applications, enrollment status, and profile readiness.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/internships" class="btn btn-sm btn-emerald">
+      <i class="bi bi-briefcase me-1"></i>Browse Internships
+    </a>
+    <a href="/intern/applications" class="btn btn-sm btn-outline-emerald">
+      <i class="bi bi-file-earmark-text me-1"></i>My Applications
+    </a>
+  </div>
+</div>
+
+<!-- Application & Profile Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Total Applications', value: stats.totalApplications, icon: 'bi-file-earmark-text', subtitle: stats.pendingApplications + ' pending' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Accepted', value: stats.acceptedApplications, icon: 'bi-check-circle', subtitle: stats.activeEnrollmentsCount + ' active internship(s)' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Rejected', value: stats.rejectedApplications, icon: 'bi-x-circle', subtitle: 'Historical decisions' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Profile Completion', value: completion.percentage + '%', icon: 'bi-person-check', subtitle: completion.completedCount + ' of ' + completion.totalCount + ' items' }) %>
+  </div>
+</div>
+
+<!-- Tasks, Evaluations & Certificates Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Assigned Tasks', value: stats.assignedTasks, icon: 'bi-check2-square', subtitle: stats.pendingTasks + ' pending / ' + stats.submittedTasks + ' submitted' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Approved Tasks', value: stats.approvedTasks, icon: 'bi-patch-check', subtitle: stats.resubmissionTasks + ' need resubmission' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Evaluations', value: stats.evaluationsCompleted, icon: 'bi-clipboard-check', subtitle: 'Completed reviews' }) %>
+  </div>
+  <div class="col-6 col-lg-3">
+    <%- include('../partials/stat-card', { label: 'Certificates', value: stats.issuedCertificates, icon: 'bi-award', subtitle: 'Issued certificates' }) %>
+  </div>
+</div>
+
+<!-- My Internships Section (Enrolled Internships) -->
+<div class="enterprise-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">My Internships</h2>
+      <div class="text-secondary small">Accepted internship programs you are currently enrolled in.</div>
+    </div>
+    <a href="/intern/internships" class="small link-emerald">View all</a>
+  </div>
+
+  <% if (typeof enrolledInternships !== 'undefined' && enrolledInternships && enrolledInternships.length > 0) { %>
+    <div class="row g-3">
+      <% enrolledInternships.forEach((en) => { %>
+        <div class="col-12 col-lg-6">
+          <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-role"><%= en.enrollmentStatus %></span>
+                <span class="small text-secondary">
+                  <%= new Date(en.startDate).toLocaleDateString() %> - <%= new Date(en.endDate).toLocaleDateString() %>
+                </span>
+              </div>
+              <h3 class="h6 fw-bold mb-1"><%= en.internship ? en.internship.title : 'Internship' %></h3>
+              <p class="small text-secondary mb-2"><%= en.internship ? en.internship.shortDescription : '' %></p>
+              <div class="small mb-2">
+                <strong>Mentor:</strong>
+                <%= en.mentor ? en.mentor.name + ' (' + en.mentor.email + ')' : 'Pending assignment' %>
+              </div>
+              <div class="small mb-2">
+                <strong>Progress:</strong>
+                <%= en.progress.approvedTasks %> / <%= en.progress.totalTasks %> tasks approved (<%= en.progress.percentage %>%)
+              </div>
+              <div class="progress mb-3" style="height: 6px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: <%= en.progress.percentage %>%"></div>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="/intern/internships/<%= en._id %>" class="btn btn-sm btn-emerald">Open Internship</a>
+              <a href="/intern/tasks" class="btn btn-sm btn-outline-emerald">My Tasks</a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-mortarboard',
+      heading: 'No enrolled internships yet',
+      message: 'Once your application is accepted by an administrator, your enrolled internship and tasks will appear here.'
+    }) %>
+  <% } %>
+</div>
+
+<!-- Available Tasks & Deadlines -->
+<% if (typeof assignedTasks !== 'undefined' && assignedTasks && assignedTasks.length > 0) { %>
+  <div class="enterprise-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Available Tasks &amp; Deadlines</h2>
+        <div class="text-secondary small">Tasks assigned to you across your enrolled internships.</div>
+      </div>
+      <a href="/intern/tasks" class="small link-emerald">All tasks</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-enterprise mb-0">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Internship</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% assignedTasks.slice(0, 5).forEach((t) => { %>
+            <tr>
+              <td class="fw-semibold"><%= t.title %></td>
+              <td class="text-secondary"><%= t.internship ? t.internship.title : '-' %></td>
+              <td class="text-secondary"><%= new Date(t.dueDate).toLocaleDateString() %></td>
+              <td><span class="badge-role"><%= t.submission ? t.submission.status : 'NOT_SUBMITTED' %></span></td>
+              <td class="text-end">
+                <a href="/intern/tasks/<%= t._id %>" class="btn btn-sm btn-emerald">
+                  <%= t.submission ? 'View / Resubmit' : 'Submit Work' %>
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+
+<div class="row g-4 mb-4">
+  <!-- Profile Readiness -->
+  <div class="col-12 col-lg-6">
+    <div class="enterprise-card h-100">
+      <h2 class="h6 fw-bold mb-3">Profile Readiness</h2>
+      <div class="mb-2 d-flex justify-content-between small">
+        <span class="fw-semibold">Completion</span>
+        <span class="text-success fw-semibold"><%= completion.percentage %>%</span>
+      </div>
+      <div class="progress mb-3" style="height: 8px;">
+        <div class="progress-bar bg-success" role="progressbar" style="width: <%= completion.percentage %>%"></div>
+      </div>
+      <ul class="list-group list-group-flush small">
+        <% completion.checks.forEach((item) => { %>
+          <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+            <span><%= item.label %></span>
+            <span class="<%= item.completed ? 'text-success fw-medium' : 'text-secondary' %>">
+              <%= item.completed ? 'Complete' : 'Pending' %>
+            </span>
+          </li>
+        <% }); %>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Recently Applied & Announcements -->
+  <div class="col-12 col-lg-6 d-flex flex-column gap-4">
+    <div class="enterprise-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recently Applied Internships</h2>
+        <a href="/intern/applications" class="small link-emerald">View all</a>
+      </div>
+      <% if (recentApplications && recentApplications.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% recentApplications.forEach((app) => { %>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <a href="/intern/applications/<%= app._id %>" class="link-emerald">
+                <%= app.internship ? app.internship.title : 'Internship' %>
+              </a>
+              <span class="badge-role"><%= app.status %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <%- include('../partials/empty-state', { icon: 'bi-file-earmark-text', heading: 'No applications submitted yet', message: 'Browse open internships and submit your first application.' }) %>
+      <% } %>
+    </div>
+
+    <div class="enterprise-card flex-grow-1">
+      <h2 class="h6 fw-bold mb-3">Announcements</h2>
+      <%- include('../partials/empty-state', {
+        icon: 'bi-megaphone',
+        heading: 'No announcements yet',
+        message: 'Program announcements from administrators and mentors will appear here once published.'
+      }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Internship Opportunities -->
+<div class="enterprise-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Internship Opportunities</h2>
+      <div class="text-secondary small">Latest published internship tracks.</div>
+    </div>
+    <a href="/internships" class="small link-emerald">Browse all</a>
+  </div>
+  <% if (opportunities && opportunities.length > 0) { %>
+    <div class="row g-3">
+      <% opportunities.forEach((opp) => { %>
+        <div class="col-12 col-md-6">
+          <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="badge-role"><%= opp.workMode %></span>
+                <span class="small text-secondary"><%= opp.availableSeats %> seats left</span>
+              </div>
+              <div class="fw-semibold"><%= opp.title %></div>
+              <div class="small text-secondary mb-2"><%= opp.domain %> &bull; <%= opp.duration %></div>
+            </div>
+            <a href="/internships/<%= opp.slug %>" class="btn btn-sm btn-outline-emerald align-self-start">View &amp; Apply</a>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-briefcase',
+      heading: 'No internship postings available yet',
+      message: 'Published internship opportunities will appear here as soon as administrators open applications.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

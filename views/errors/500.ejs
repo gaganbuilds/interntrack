@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main class="auth-wrapper">
+  <div class="auth-card text-center">
+    <div class="error-code mb-2">500</div>
+    <h1 class="auth-title mb-2">Unexpected Error</h1>
+    <p class="auth-subtitle mb-4">
+      <%= typeof message !== 'undefined' && message ? message : 'An unexpected error occurred. Please try again.' %>
+    </p>
+    <div class="d-grid gap-2">
+      <a href="<%= typeof currentUser !== 'undefined' && currentUser ? '/dashboard' : '/login' %>" class="btn btn-emerald">
+        <%= typeof currentUser !== 'undefined' && currentUser ? 'Return to Dashboard' : 'Go to Sign In' %>
+      </a>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

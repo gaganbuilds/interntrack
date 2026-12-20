@@ -1,0 +1,36 @@
+<%
+  const flashObj = typeof flash !== 'undefined' && flash ? flash : {};
+  const flashMap = [
+    { key: 'success', cls: 'alert-success bg-success-subtle text-success-emphasis', icon: 'bi-check-circle' },
+    { key: 'error', cls: 'alert-danger bg-danger-subtle text-danger-emphasis', icon: 'bi-exclamation-octagon' },
+    { key: 'warning', cls: 'alert-warning bg-warning-subtle text-warning-emphasis', icon: 'bi-exclamation-triangle' },
+    { key: 'info', cls: 'alert-info bg-info-subtle text-info-emphasis', icon: 'bi-info-circle' },
+  ];
+%>
+
+<% flashMap.forEach((item) => { %>
+  <% if (Array.isArray(flashObj[item.key]) && flashObj[item.key].length > 0) { %>
+    <% flashObj[item.key].forEach((msg) => { %>
+      <div class="alert <%= item.cls %> border-0 small py-2 px-3 mb-3 d-flex align-items-center justify-content-between" role="alert">
+        <span><i class="bi <%= item.icon %> me-2"></i><%= msg %></span>
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% }); %>
+  <% } %>
+<% }); %>
+
+<% if (typeof successMessage !== 'undefined' && successMessage) { %>
+  <div class="alert alert-success border-0 bg-success-subtle text-success-emphasis small py-2 px-3 mb-3" role="alert">
+    <i class="bi bi-check-circle me-2"></i><%= successMessage %>
+  </div>
+<% } %>
+
+<% if (typeof errors !== 'undefined' && Array.isArray(errors) && errors.length > 0) { %>
+  <div class="alert alert-danger border-0 bg-danger-subtle text-danger-emphasis small py-2 px-3 mb-3" role="alert">
+    <ul class="mb-0 ps-3">
+      <% errors.forEach((error) => { %>
+        <li><%= error %></li>
+      <% }); %>
+    </ul>
+  </div>
+<% } %>

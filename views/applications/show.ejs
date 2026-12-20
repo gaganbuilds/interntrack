@@ -1,0 +1,93 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 fw-bold mb-0"><%= application.internship ? application.internship.title : 'Application Details' %></h1>
+      <span class="badge-role"><%= application.status %></span>
+    </div>
+    <p class="text-secondary small mb-0">Submitted on <%= new Date(application.createdAt).toLocaleString() %></p>
+  </div>
+  <a href="/intern/applications" class="btn btn-sm btn-light border">Back to Applications</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Submission Summary</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Resume</dt>
+        <dd class="col-sm-8">
+          <a href="/applications/<%= application._id %>/resume" class="link-emerald">
+            <i class="bi bi-download me-1"></i><%= application.resumeOriginalName || 'Download Resume' %>
+          </a>
+        </dd>
+        <dt class="col-sm-4 text-secondary">Relevant Skills</dt>
+        <dd class="col-sm-8">
+          <% if (application.relevantSkills && application.relevantSkills.length > 0) { %>
+            <%= application.relevantSkills.join(', ') %>
+          <% } else { %>
+            <span class="text-secondary">None listed</span>
+          <% } %>
+        </dd>
+        <dt class="col-sm-4 text-secondary">Assigned Mentor</dt>
+        <dd class="col-sm-8"><%= application.assignedMentor ? application.assignedMentor.name + ' (' + application.assignedMentor.email + ')' : 'Not assigned yet' %></dd>
+        <dt class="col-sm-4 text-secondary">Admin Remarks</dt>
+        <dd class="col-sm-8"><%= application.adminRemarks || 'No remarks yet' %></dd>
+      </dl>
+    </div>
+
+    <div class="enterprise-card">
+      <h2 class="h6 fw-bold mb-2">Cover Letter</h2>
+      <p class="small text-secondary mb-0" style="white-space: pre-line;">
+        <%= application.coverLetter || 'No cover letter provided.' %>
+      </p>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="enterprise-card mb-4">
+      <h2 class="h6 fw-bold mb-3">Status Timeline</h2>
+      <% if (application.statusHistory && application.statusHistory.length > 0) { %>
+        <ul class="list-group list-group-flush small">
+          <% application.statusHistory.forEach((h) => { %>
+            <li class="list-group-item px-0 py-2">
+              <div class="d-flex justify-content-between">
+                <span class="fw-semibold"><%= h.toStatus %></span>
+                <span class="text-secondary"><%= new Date(h.changedAt).toLocaleDateString() %></span>
+              </div>
+              <% if (h.remarks) { %>
+                <div class="text-secondary" style="font-size: 0.78rem;"><%= h.remarks %></div>
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <p class="small text-secondary mb-0">Submitted</p>
+      <% } %>
+    </div>
+
+    <% if (application.status !== 'REJECTED' && application.status !== 'WITHDRAWN') { %>
+      <div class="enterprise-card">
+        <h2 class="h6 fw-bold mb-2">Withdraw Application</h2>
+        <p class="small text-secondary mb-3">Withdrawing cancels your candidacy for this internship.</p>
+        <form action="/intern/applications/<%= application._id %>/withdraw" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button
+            type="submit"
+            class="btn btn-sm btn-outline-danger w-100"
+            data-confirm-form
+            data-confirm-title="Withdraw Application"
+            data-confirm-message="Are you sure you want to withdraw this application?"
+            data-confirm-btn-class="btn-danger"
+            data-confirm-btn-text="Withdraw"
+          >
+            Withdraw Application
+          </button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/portal-end') %>

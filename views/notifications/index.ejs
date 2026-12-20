@@ -1,0 +1,61 @@
+<%- include('../partials/portal-start') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Notifications</h1>
+    <p class="text-secondary small mb-0">You have <strong><%= unreadCount %></strong> unread notification(s).</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/notifications<%= filter === 'unread' ? '' : '?filter=unread' %>" class="btn btn-sm btn-light border">
+      <%= filter === 'unread' ? 'Show All' : 'Unread Only' %>
+    </a>
+    <% if (unreadCount > 0) { %>
+      <form action="/notifications/read-all" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-sm btn-emerald">Mark All Read</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="enterprise-card">
+  <% if (notifications && notifications.length > 0) { %>
+    <ul class="list-group list-group-flush">
+      <% notifications.forEach((n) => { %>
+        <li class="list-group-item px-0 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <% if (!n.isRead) { %>
+                <span class="badge bg-success">New</span>
+              <% } %>
+              <span class="fw-semibold"><%= n.title %></span>
+              <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;"><%= n.type %></span>
+            </div>
+            <div class="small text-secondary mt-1"><%= n.message %></div>
+            <div class="text-secondary mt-1" style="font-size: 0.75rem;"><%= new Date(n.createdAt).toLocaleString() %></div>
+          </div>
+          <div class="d-flex gap-2 flex-shrink-0">
+            <% if (n.actionUrl) { %>
+              <a href="<%= n.actionUrl %>" class="btn btn-sm btn-outline-emerald">Open</a>
+            <% } %>
+            <% if (!n.isRead) { %>
+              <form action="/notifications/<%= n._id %>/read" method="POST" class="d-inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="btn btn-sm btn-light border">Mark Read</button>
+              </form>
+            <% } %>
+          </div>
+        </li>
+      <% }); %>
+    </ul>
+    <%- include('../partials/pagination', { pagination, baseUrl: '/notifications', queryParams: { filter } }) %>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-bell',
+      heading: 'No notifications',
+      message: 'Updates about tasks, submissions, evaluations, and certificates will appear here.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>

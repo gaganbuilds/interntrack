@@ -1,0 +1,47 @@
+<%- include('../partials/portal-start') %>
+
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">My Certificates</h1>
+  <p class="text-secondary small mb-0">Download your verified internship completion certificates.</p>
+</div>
+
+<div class="enterprise-card">
+  <% if (certificates && certificates.length > 0) { %>
+    <div class="row g-3">
+      <% certificates.forEach((cert) => { %>
+        <div class="col-12 col-md-6">
+          <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-role"><%= cert.status %></span>
+                <span class="small text-secondary"><%= cert.certificateId %></span>
+              </div>
+              <h2 class="h6 fw-bold mb-1"><%= cert.internship ? cert.internship.title : 'Internship' %></h2>
+              <div class="small text-secondary mb-2">
+                Issued <%= new Date(cert.issueDate).toLocaleDateString() %>
+                <% if (cert.grade) { %> &bull; Grade: <strong><%= cert.grade %></strong><% } %>
+              </div>
+              <div class="small text-secondary">Verification Code: <code><%= cert.verificationCode %></code></div>
+            </div>
+            <div class="d-flex gap-2 mt-3 pt-3 border-top">
+              <a href="/certificates/<%= cert._id %>/download" class="btn btn-sm btn-emerald">
+                <i class="bi bi-download me-1"></i>Download PDF
+              </a>
+              <a href="/certificates/verify/<%= cert.certificateId %>" class="btn btn-sm btn-light border">
+                Verify Link
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <%- include('../partials/empty-state', {
+      icon: 'bi-award',
+      heading: 'No certificates issued yet',
+      message: 'Complete your assigned tasks and internship program to become eligible for a certificate.'
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/portal-end') %>
